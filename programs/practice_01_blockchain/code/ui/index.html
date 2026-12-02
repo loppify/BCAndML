@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Навчальний блокчейн | Демонстрація</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">ПРАКТИЧНА РОБОТА 1 · ЛОКАЛЬНА МЕРЕЖА</p>
+      <h1>Навчальний блокчейн</h1>
+      <p class="subtitle">Гаманці, підписані перекази, Proof of Work і синхронізація трьох вузлів</p>
+    </div>
+    <div class="live-pill"><span class="live-dot"></span><span id="connection-label">Підключення...</span></div>
+  </header>
+
+  <main>
+    <section class="toolbar card">
+      <div class="field compact">
+        <label for="node-select">Активний вузол</label>
+        <select id="node-select">
+          <option value="8101">Вузол 8101</option>
+          <option value="8102">Вузол 8102</option>
+          <option value="8103">Вузол 8103</option>
+        </select>
+      </div>
+      <div class="toolbar-actions">
+        <button class="button secondary" id="validate-button">Перевірити ланцюг</button>
+        <button class="button secondary" id="sync-button">Синхронізувати вузли</button>
+        <button class="button secondary" id="partition-button">Ізолювати вузол 8103</button>
+        <button class="button danger-outline" id="reset-button">Скинути демо-мережу</button>
+      </div>
+    </section>
+
+    <section class="section-block">
+      <div class="section-heading">
+        <div><p class="eyebrow">МЕРЕЖА</p><h2>Стан вузлів</h2></div>
+        <span id="network-mode" class="mode-label">Зв'язок активний</span>
+      </div>
+      <div id="node-cards" class="node-grid"></div>
+    </section>
+
+    <section class="workspace-grid">
+      <section class="card panel">
+        <div class="panel-heading"><div><p class="eyebrow">ПІДПИС ED25519</p><h2>Гаманець і переказ</h2></div></div>
+        <button class="button secondary full-width" id="create-wallet">Створити гаманець</button>
+        <div class="field">
+          <label for="wallet-select">Гаманець-відправник</label>
+          <select id="wallet-select"><option value="">Спочатку створіть гаманець</option></select>
+        </div>
+        <div class="wallet-card" id="wallet-details"><span class="muted">Ключі створюються лише для цього сеансу демонстрації.</span></div>
+        <form id="transfer-form" class="form-stack">
+          <div class="field"><label for="recipient">Адреса отримувача</label><input id="recipient" autocomplete="off" placeholder="SHA-256 від відкритого ключа" required></div>
+          <div class="two-fields">
+            <div class="field"><label for="amount">Сума</label><input id="amount" type="number" min="1" step="1" value="5" required></div>
+            <div class="field"><label for="fee">Комісія</label><input id="fee" type="number" min="0" step="1" value="1" required></div>
+          </div>
+          <button class="button primary" type="submit">Підписати й надіслати</button>
+        </form>
+        <div class="balance-line"><span>Баланс на активному вузлі</span><strong id="wallet-balance">-</strong></div>
+      </section>
+
+      <section class="card panel">
+        <div class="panel-heading"><div><p class="eyebrow">PROOF OF WORK</p><h2>Майнінг блока</h2></div></div>
+        <p class="panel-copy">Майнер включає мемпул із пріоритетом комісій і отримує винагороду 50 одиниць плюс комісії.</p>
+        <div class="field"><label for="miner-select">Адреса майнера</label><select id="miner-select"><option value="">Створіть або виберіть гаманець</option></select></div>
+        <button class="button primary full-width" id="mine-button">Намайнити блок</button>
+        <div class="mini-stats">
+          <div><span>Очікувана складність</span><strong id="next-difficulty">-</strong></div>
+          <div><span>У мемпулі</span><strong id="mempool-count">-</strong></div>
+        </div>
+        <h3 class="subheading">Мемпул активного вузла</h3>
+        <div id="mempool-list" class="table-wrap compact-table"><p class="empty-state">Мемпул порожній</p></div>
+      </section>
+    </section>
+
+    <section class="card panel chain-panel">
+      <div class="section-heading inline-heading">
+        <div><p class="eyebrow">SHA-256 · MERKLE ROOT · NONCE</p><h2>Огляд ланцюга</h2></div>
+        <span id="chain-summary" class="muted"></span>
+      </div>
+      <div id="chain-list" class="block-list"></div>
+      <details class="merkle-tool">
+        <summary>Перевірити доказ включення Меркла</summary>
+        <div class="merkle-controls">
+          <div class="field"><label for="block-height">Висота блока</label><input id="block-height" type="number" min="1" value="1"></div>
+          <div class="field"><label for="tx-index">Індекс транзакції у блоці</label><input id="tx-index" type="number" min="0" value="0"></div>
+          <button class="button secondary" id="merkle-button">Обчислити й перевірити</button>
+        </div>
+        <pre id="merkle-result" class="result-box muted">Виберіть висоту та індекс транзакції.</pre>
+      </details>
+    </section>
+
+    <section class="section-block">
+      <div class="section-heading"><div><p class="eyebrow">СЦЕНАРІЇ</p><h2>Демонстрації властивостей</h2></div></div>
+      <div class="demo-grid">
+        <article class="card demo-card">
+          <span class="demo-number">01</span><h3>П'ять атак</h3>
+          <p>Зміна старої транзакції та блока, підроблений підпис, подвійна витрата, повторний запис.</p>
+          <button class="button secondary" id="attacks-button">Запустити перевірки</button>
+          <div id="attacks-result" class="scenario-output"></div>
+        </article>
+        <article class="card demo-card">
+          <span class="demo-number">02</span><h3>Розгалуження мережі</h3>
+          <p>Скидає локальні вузли, створює спільну історію, ізолює вузол 8103 і демонструє вибір гілки з більшою роботою та повернення осиротілої транзакції.</p>
+          <button class="button primary" id="fork-button">Запустити сценарій fork / reorg</button>
+          <div id="fork-result" class="scenario-output"></div>
+        </article>
+        <article class="card demo-card">
+          <span class="demo-number">03</span><h3>Експеримент Proof of Work</h3>
+          <p>40 вимірювань для складності 1-4, середні значення, розкид і графік у логарифмічному масштабі.</p>
+          <button class="button secondary" id="experiment-button">Виконати експеримент</button>
+          <div id="experiment-result" class="scenario-output"></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="card panel persistence-panel">
+      <div><p class="eyebrow">JSON</p><h2>Збереження та відновлення</h2><p class="panel-copy">Експорт завантажує ланцюг вибраного вузла. Імпорт приймається лише після повної перевірки блоків.</p></div>
+      <div class="persistence-actions">
+        <a class="button secondary" id="export-button" href="/api/export?node=8101">Експортувати ланцюг</a>
+        <label class="button secondary file-button" for="import-file">Завантажити JSON ланцюга</label>
+        <input id="import-file" type="file" accept="application/json,.json" hidden>
+      </div>
+    </section>
+
+    <section class="card activity-panel">
+      <div class="section-heading inline-heading"><div><p class="eyebrow">ЖУРНАЛ ДЕМОНСТРАЦІЇ</p><h2>Останні дії</h2></div><button class="text-button" id="clear-log">Очистити</button></div>
+      <ol id="activity-log" class="activity-log"><li class="muted">Дії та результати з'являтимуться тут.</li></ol>
+    </section>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </main>
+  <footer>Локальний навчальний прототип · Ed25519 · SHA-256 · Proof of Work</footer>
+</body>
+</html>

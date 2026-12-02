@@ -1,0 +1,19 @@
+[project]
+name = "practice-01-blockchain"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "loppify", email = "rost.tarasov@gmail.com" }
+]
+requires-python = ">=3.14"
+dependencies = [
+    "cryptography>=51.0.0",
+]
+
+[project.scripts]
+practice-01-blockchain = "practice_01_blockchain:main"
+
+[build-system]
+requires = ["uv_build>=0.12.5,<0.13.0"]
+build-backend = "uv_build"

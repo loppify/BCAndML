@@ -1,0 +1,5 @@
+Attack 1, old transaction amount changed: DETECTED
+Attack 2, edited block rehashed: DETECTED by following previous_hash
+Attack 3, forged signature: REJECTED (invalid_signature)
+Attack 4, second conflicting spend: REJECTED (insufficient_balance)
+Attack 5, replay confirmed transaction: REJECTED (duplicate_transaction)
